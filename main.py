@@ -12,21 +12,28 @@ from problems import GOAL, make_maze, make_puzzle, make_routes, puzzle_heuristic
 from search import astar, bfs, dfs
 
 
-def run_path_problems(instances: int, output: Path) -> list[dict]:
+def run_path_problems(instances: int, output: Path,
+                      selected: set[str] | None = None) -> list[dict]:
     rows: list[dict] = []
+    selected = selected or {"labirinto", "puzzle8", "rotas"}
     for i in range(instances):
         # Cada instância sobe um nível: grelha maior, mais passos de mistura,
         # ou grafo de rotas com mais cidades.
         maze_size = 8 + i
-        maze = make_maze(1000 + i, width=maze_size, height=maze_size)
-        route_size = 3 + i // 4
-        route = make_routes(2000 + i, rows=route_size, cols=route_size + 1)
-        puzzle = make_puzzle(3000 + i, scramble_moves=8 + 2 * i)
-        cases = [
-            ("labirinto", maze.start, lambda s, p=maze: s == p.goal, maze.successors, maze.heuristic),
-            ("puzzle8", puzzle, lambda s: s == GOAL, puzzle_successors, puzzle_heuristic),
-            ("rotas", route.start, lambda s, p=route: s == p.goal, route.successors, route.heuristic),
-        ]
+        cases = []
+        if "labirinto" in selected:
+            maze = make_maze(1000 + i, width=maze_size, height=maze_size)
+            cases.append(("labirinto", maze.start, lambda s, p=maze: s == p.goal,
+                          maze.successors, maze.heuristic))
+        if "puzzle8" in selected:
+            puzzle = make_puzzle(3000 + i, scramble_moves=8 + 2 * i)
+            cases.append(("puzzle8", puzzle, lambda s: s == GOAL,
+                          puzzle_successors, puzzle_heuristic))
+        if "rotas" in selected:
+            route_size = 3 + i // 4
+            route = make_routes(2000 + i, rows=route_size, cols=route_size + 1)
+            cases.append(("rotas", route.start, lambda s, p=route: s == p.goal,
+                          route.successors, route.heuristic))
         for problem, start, goal, successors, heuristic in cases:
             for result in (bfs(start, goal, successors), dfs(start, goal, successors),
                            astar(start, goal, successors, heuristic)):
@@ -103,7 +110,7 @@ def save_csv(path: Path, rows: list[dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Comparação de estratégias para o Tema 4")
-    parser.add_argument("--problem", choices=("all", "maze", "puzzle", "routes", "connect4", "chess"), default="all")
+    parser.add_argument("--problem", choices=("all", "search", "maze", "puzzle", "routes", "connect4", "chess"), default="all")
     parser.add_argument("--instances", type=int, default=12, help="instâncias por problema de caminho")
     parser.add_argument("--games", type=int, default=10, help="jogos por par do torneio")
     parser.add_argument("--depth", type=int, default=8, help="profundidade máxima minimax no 4-em-linha")
@@ -115,11 +122,11 @@ def main() -> None:
     if (args.instances < 1 or args.games < 1 or args.depth < 1 or args.chess_depth < 1
             or args.time_limit <= 0 or args.chess_time_limit <= 0):
         parser.error("instâncias, jogos, profundidades e limites de tempo têm de ser positivos")
-    if args.problem in ("all", "maze", "puzzle", "routes"):
-        rows = run_path_problems(args.instances, args.output)
+    if args.problem in ("all", "search", "maze", "puzzle", "routes"):
         wanted = {"maze": "labirinto", "puzzle": "puzzle8", "routes": "rotas"}
-        if args.problem != "all":
-            rows = [r for r in rows if r["problem"] == wanted[args.problem]]
+        selected = ({wanted[args.problem]} if args.problem in wanted else
+                    {"labirinto", "puzzle8", "rotas"})
+        rows = run_path_problems(args.instances, args.output, selected)
         save_csv(args.output / "procura.csv", rows)
         for problem in sorted({r["problem"] for r in rows}):
             for algorithm in ("BFS", "DFS", "A*"):
