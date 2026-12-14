@@ -58,6 +58,8 @@ O comando gera `resultados/xadrez_analise_local.csv` (uma linha por lance) e `re
 
 O programa gera CSVs com medidas por instância/jogo e um resumo agregado. Também exporta todas as partidas de xadrez em `resultados/xadrez.pgn`, com comentários por jogada sobre agente, profundidade concluída, nós expandidos e tempo usado. O PGN pode ser aberto num visualizador de xadrez ou analisado no relatório. O script de gráficos cria SVGs que podem ser abertos no navegador ou inseridos no relatório. A biblioteca trata a legalidade das jogadas e as regras do xadrez; o motor de procura é implementado pelo grupo. Instâncias geradas usam sementes fixas, para permitir reproduzir os resultados. Os tempos variam com o computador e não devem ser comparados entre máquinas diferentes.
 
+Para a apresentação oral, `resultados/apresentacao/` contém uma partida humana contra A* e a respetiva análise de lances. É uma demonstração individual, separada dos torneios e excluída das estatísticas comparativas.
+
 ## Estrutura
 
 - `search.py`: BFS, DFS e A* genéricos e métricas.

@@ -23,6 +23,7 @@ tema4_procura/
 │   ├── 4emlinha.csv                      # resultados jogo a jogo
 │   ├── xadrez.csv, xadrez.pgn            # torneio base de xadrez (0,1 s)
 │   ├── xadrez_1s/                        # torneio com limite de 1 s por jogada
+│   ├── apresentacao/                     # partida demonstrativa humano vs A* e análise
 │   ├── calibracao_stockfish_1320.*        # calibração externa dos três bots
 │   ├── *_analise_local.*                 # avaliações dos lances dos PGNs
 │   ├── elo_xadrez.md                     # estimativas Elo exploratórias
@@ -44,7 +45,7 @@ Os scripts de análise e jogos humanos também podem criar ficheiros dentro de `
 | `resultados/xadrez_1s/xadrez.csv` e `.pgn` | Torneio de xadrez repetido com 1 segundo alvo por jogada | Comparar o efeito de mais tempo; manter separado do torneio base |
 | `resultados/calibracao_stockfish_1320.csv` e `.pgn` | 36 partidas, 12 por bot, contra Stockfish Lite configurado em UCI_Elo 1320 | Referência exploratória para ratings, não equivalente ao Stockfish completo |
 | `resultados/xadrez_analise_local.csv` | Avaliação/classificação dos lances dos 60 PGNs do torneio base | Análise de qualidade dos lances; profundidade 12, Stockfish 17 Lite |
-| `resultados/partida_curiosidade_analise_local.csv` | Avaliação da partida humana de curiosidade | Exemplo individual, excluído das estatísticas comparativas |
+| `resultados/apresentacao/` | PGN e avaliação da partida humana contra A* | Exemplo para a apresentação oral; excluído das estatísticas comparativas |
 | `resultados/graficos/*.svg` | Gráficos fonte criados a partir dos dados tabulares | Versões vetoriais para navegador e regeneração |
 | `documentacao/figuras/*.png` | Cópias rasterizadas dos cinco gráficos fonte | Imagens incorporadas no DOCX para compatibilidade com Word |
 

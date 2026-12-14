@@ -1,0 +1,22 @@
+[Event "Jogo de curiosidade - Tema 4"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "Jogador"]
+[Black "A* (minimax)"]
+[Result "1-0"]
+[BotStrategy "A*"]
+[BotTimeLimitPerMove "0.5s"]
+[BotMaxSearchDepth "8"]
+
+1. e4 Nf6 2. Nc3 e5 3. Nf3 d5 4. exd5 Bc5 5. Bc4 Bf5 6. Nxe5 Qd6 7. Nf3 Kd8 8.
+Ng5 Qe5+ 9. Be2 Ke7 10. Nf3 Qd6 11. O-O Nbd7 12. d4 Bb4 13. g3 h5 14. Bf4 Qb6
+15. Rb1 Bxc3 16. bxc3 Qa5 17. Ne5 Nxe5 18. dxe5 Ne4 19. Qd3 Qxa2 20. f3 Nxc3
+21. Qxc3 Qxd5 22. Bc4 Qc5+ 23. Be3 Qc6 24. g4 hxg4 25. fxg4 Bxg4 26. Rf4 Bh5
+27. Qb4+ Ke8 28. Bb5 Bf3 29. Bxc6+ Bxc6 30. Bd2 Bd5 31. Qc5 Be6 32. Bb4 Kd7 33.
+Rd1+ Kc8 34. Ba5 b6 35. Bxb6 axb6 36. Qc6 Ra2 37. Rfd4 Bh3 38. Qc4 Ra7 39. Qxf7
+Kb7 40. Rd7 Bxd7 41. Qxd7 Ra5 42. Rd5 Ra1+ 43. Rd1 Rxd1+ 44. Qxd1 Kb8 45. e6 b5
+46. e7 Re8 47. Qd8+ Rxd8 48. exd8=Q+ Kb7 49. Qd5+ c6 50. Qd7+ Kb6 51. Qxg7 c5
+52. Qf6+ Ka7 53. Qc6 c4 54. Qxb5 c3 55. Qc4 Ka8 56. Qxc3 Kb7 57. Qf6 Ka7 58.
+Qb2 Ka6 59. c4 Ka7 60. c5 Ka8 61. c6 Ka7 62. c7 Ka6 63. c8=Q+ Ka5 64. Qc5+ Ka4
+65. Qc4+ Ka5 66. Qbb5# 1-0
