@@ -11,6 +11,7 @@ tema4_procura/
 ├── plots.py, ratings.py                  # gráficos e estimativas Elo
 ├── calibrar_stockfish.py                 # partidas de calibração do xadrez
 ├── comparar_tempos.py                    # compara torneios com tempos diferentes
+├── visualizar_labirinto.py                # cria GIF comparativo BFS/DFS/A*
 ├── analisar_xadrez_local.py              # análise de PGNs com Stockfish/WintrChess
 ├── jogar_xadrez.py                       # jogar no terminal contra um bot
 ├── metodologia.md                        # desenho experimental e limitações
@@ -20,6 +21,7 @@ tema4_procura/
 │   └── figuras/                          # PNGs dos cinco gráficos inseridos no relatório
 ├── resultados/
 │   ├── procura.csv                       # métricas das instâncias de procura
+│   ├── graficos/labirinto_bfs_dfs_astar.gif # animação comparativa da instância 6
 │   ├── 4emlinha.csv                      # resultados jogo a jogo
 │   ├── xadrez.csv, xadrez.pgn            # torneio base de xadrez (0,1 s)
 │   ├── xadrez_1s/                        # torneio com limite de 1 s por jogada
@@ -48,6 +50,7 @@ Os scripts de análise e jogos humanos também podem criar ficheiros dentro de `
 | `resultados/apresentacao/` | PGN e avaliação da partida humana contra A* | Exemplo para a apresentação oral; excluído das estatísticas comparativas |
 | `resultados/graficos/*.svg` | Gráficos fonte criados a partir dos dados tabulares | Versões vetoriais para navegador e regeneração |
 | `documentacao/figuras/*.png` | Cópias rasterizadas dos cinco gráficos fonte | Imagens incorporadas no DOCX para compatibilidade com Word |
+| `resultados/graficos/labirinto_bfs_dfs_astar.gif` | Animação dos três métodos no mesmo labirinto (instância 6) | Recurso visual para compreender a exploração; cada frame representa uma expansão por método |
 
 Os CSV são os dados tabulares para cálculos; PGN é o formato de partidas de xadrez; Markdown guarda interpretações; SVG guarda figuras vetoriais. As execuções com 0,1 s e 1 s são condições experimentais distintas: não juntar as suas partidas sem identificar a condição.
 
@@ -58,6 +61,7 @@ Os CSV são os dados tabulares para cálculos; PGN é o formato de partidas de x
 3. Consultar opções: `python main.py --help`.
 4. Recriar as instâncias e torneios principais: `python main.py --problem all --instances 12 --games 10 --output resultados`.
 5. Recriar os gráficos: `python plots.py --input resultados --output resultados/graficos`.
+6. Criar/atualizar o GIF do labirinto: `python visualizar_labirinto.py --instance 6`.
 
 Para repetir só o torneio de xadrez a 1 s, usar `python main.py --problem chess --games 10 --chess-time-limit 1.0 --output resultados/xadrez_1s`. Esta execução demora bastante mais que a de 0,1 s. Uma nova execução nos mesmos caminhos substitui ficheiros de saída com o mesmo nome; guardar variantes numa pasta diferente se for necessário preservar os resultados atuais.
 
@@ -65,7 +69,7 @@ Para estimar Elo com os ficheiros existentes: `python ratings.py --input resulta
 
 ## Como se relacionam as partes
 
-`main.py` liga os modelos de problemas aos algoritmos e exporta CSV/PGN. `search.py` implementa BFS, DFS e A*. `problems.py` gera e representa labirintos, puzzle e mapas de rotas. `connect4.py` e `chess_game.py` contêm as regras, avaliação e agentes minimax com poda alfa-beta; nos jogos, os nomes BFS/DFS/A* identificam ordens de exploração diferentes sob o mesmo avaliador e limite de tempo, não versões clássicas desses algoritmos. `plots.py`, `ratings.py` e `comparar_tempos.py` processam os resultados existentes. `analisar_xadrez_local.py` lê PGNs e produz avaliações de lance; `jogar_xadrez.py` permite uma partida humana contra um bot.
+`main.py` liga os modelos de problemas aos algoritmos e exporta CSV/PGN. `search.py` implementa BFS, DFS e A*. `problems.py` gera e representa labirintos, puzzle e mapas de rotas. `visualizar_labirinto.py` regista as posições expandidas e cria um GIF com os métodos lado a lado. `connect4.py` e `chess_game.py` contêm as regras, avaliação e agentes minimax com poda alfa-beta; nos jogos, os nomes BFS/DFS/A* identificam ordens de exploração diferentes sob o mesmo avaliador e limite de tempo, não versões clássicas desses algoritmos. `plots.py`, `ratings.py` e `comparar_tempos.py` processam os resultados existentes. `analisar_xadrez_local.py` lê PGNs e produz avaliações de lance; `jogar_xadrez.py` permite uma partida humana contra um bot.
 
 ## Dependências locais e Git
 

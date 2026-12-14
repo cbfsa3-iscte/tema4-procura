@@ -23,7 +23,8 @@ class SearchResult(Generic[S]):
 
 def _result(name: str, start: S, goal: Callable[[S], bool], successors,
             heuristic: Callable[[S], float] | None = None,
-            mode: str = "bfs", max_expansions: int = 250_000) -> SearchResult[S]:
+            mode: str = "bfs", max_expansions: int = 250_000,
+            on_expand: Callable[[S], None] | None = None) -> SearchResult[S]:
     t0 = perf_counter()
     parent: dict[S, S | None] = {start: None}
     distance: dict[S, float] = {start: 0.0}
@@ -48,6 +49,8 @@ def _result(name: str, start: S, goal: Callable[[S], bool], successors,
         while frontier and expanded < max_expansions:
             state = frontier.popleft()
             expanded += 1
+            if on_expand:
+                on_expand(state)
             for nxt, step_cost in successors(state):
                 generated += 1
                 if nxt in parent:
@@ -63,6 +66,8 @@ def _result(name: str, start: S, goal: Callable[[S], bool], successors,
         while frontier and expanded < max_expansions:
             state = frontier.pop()
             expanded += 1
+            if on_expand:
+                on_expand(state)
             children = list(successors(state))
             generated += len(children)
             for nxt, step_cost in reversed(children):
@@ -87,6 +92,8 @@ def _result(name: str, start: S, goal: Callable[[S], bool], successors,
             return finish(state)
         closed.add(state)
         expanded += 1
+        if on_expand:
+            on_expand(state)
         for nxt, step_cost in successors(state):
             generated += 1
             new_cost = distance[state] + step_cost
@@ -99,14 +106,19 @@ def _result(name: str, start: S, goal: Callable[[S], bool], successors,
     return finish(None)
 
 
-def bfs(start: S, goal: Callable[[S], bool], successors, max_expansions: int = 250_000):
-    return _result("BFS", start, goal, successors, mode="bfs", max_expansions=max_expansions)
+def bfs(start: S, goal: Callable[[S], bool], successors, max_expansions: int = 250_000,
+        on_expand: Callable[[S], None] | None = None):
+    return _result("BFS", start, goal, successors, mode="bfs", max_expansions=max_expansions,
+                   on_expand=on_expand)
 
 
-def dfs(start: S, goal: Callable[[S], bool], successors, max_expansions: int = 250_000):
-    return _result("DFS", start, goal, successors, mode="dfs", max_expansions=max_expansions)
+def dfs(start: S, goal: Callable[[S], bool], successors, max_expansions: int = 250_000,
+        on_expand: Callable[[S], None] | None = None):
+    return _result("DFS", start, goal, successors, mode="dfs", max_expansions=max_expansions,
+                   on_expand=on_expand)
 
 
 def astar(start: S, goal: Callable[[S], bool], successors, heuristic: Callable[[S], float],
-          max_expansions: int = 250_000):
-    return _result("A*", start, goal, successors, heuristic, "astar", max_expansions)
+          max_expansions: int = 250_000, on_expand: Callable[[S], None] | None = None):
+    return _result("A*", start, goal, successors, heuristic, "astar", max_expansions,
+                   on_expand=on_expand)

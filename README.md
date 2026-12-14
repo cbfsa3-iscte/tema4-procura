@@ -28,7 +28,12 @@ python jogar_xadrez.py --bot "A*" --side white
 python plots.py --input resultados --output resultados/graficos
 python ratings.py --input resultados/xadrez.csv --calibration resultados/calibracao_stockfish_1320.csv --output resultados/elo_xadrez.md
 python comparar_tempos.py --baseline resultados/xadrez.csv --extra-time resultados/xadrez_1s/xadrez.csv
+python visualizar_labirinto.py --instance 6
 ```
+
+`visualizar_labirinto.py` cria um GIF comparativo de BFS, DFS e A* a explorar o mesmo labirinto. Cada painel avança uma posição expandida por frame; quando um algoritmo termina, o seu resultado fica visível enquanto os outros continuam. O caminho final aparece a amarelo. A instância 6 (13×13, seed 1005) é a predefinida; usa `--instance 1` a `--instance 12` para escolher outra.
+
+![GIF comparativo de BFS, DFS e A* no mesmo labirinto](resultados/graficos/labirinto_bfs_dfs_astar.gif)
 
 ## Documentação do projeto
 
@@ -78,6 +83,7 @@ Para a apresentação oral, `resultados/apresentacao/` contém uma partida human
 - `ratings.py`: estima ratings Elo a partir dos resultados do torneio e da calibração Stockfish.
 - `calibrar_stockfish.py`: disputa partidas de calibração contra o Stockfish 17 Lite com força limitada.
 - `comparar_tempos.py`: compara resultados de torneios de xadrez com orçamentos temporais diferentes.
+- `visualizar_labirinto.py`: gera o GIF comparativo de exploração dos três algoritmos.
 - `metodologia.md`: formalização, variáveis experimentais e orientação para análise no relatório.
 - `resultados/xadrez.pgn`: partidas completas anotadas.
 - `resultados/elo_xadrez.md`: estimativa Elo relativa dos três agentes de xadrez.

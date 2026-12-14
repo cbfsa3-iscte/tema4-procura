@@ -59,6 +59,7 @@ Estas análises ajudam a explorar os resultados, mas não são necessárias para
 - `resultados/4emlinha.csv` e `resultados/xadrez.csv`: uma linha por partida dos torneios principais.
 - `resultados/xadrez.pgn`: partidas de xadrez completas, que podem ser abertas num visualizador de xadrez.
 - `resultados/graficos/`: gráficos gerados a partir dos CSVs.
+- `resultados/graficos/labirinto_bfs_dfs_astar.gif`: animação dos três métodos a explorar o mesmo labirinto.
 - `resultados/apresentacao/`: partida humana contra A* e respetiva análise para a apresentação.
 - `documentacao/Relatorio_base_Tema4.docx`: rascunho do relatório com tabelas e gráficos incorporados.
 - `documentacao/GUIA_WORKSPACE.md`: mapa detalhado das pastas e instruções de execução.
