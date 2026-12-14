@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.deps/
+.venv/
+venv/
+wintrchess-local/
+
+# Ficheiros temporários do Word
+~$*.docx
+
+# Extras pessoais, fora do artefacto académico
+curiosidade/
+resultados/partida_curiosidade.pgn
+resultados/partida_curiosidade_analise_local.csv
+resultados/partida_curiosidade_analise_local_resumo.md
+resultados/jogos_humanos/
