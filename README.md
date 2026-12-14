@@ -2,6 +2,10 @@
 
 Projeto académico para comparar procura não informada e informada em cinco problemas: labirintos, puzzle das 8 peças, planeamento de rotas, 4-em-linha e xadrez.
 
+## Novo no projeto?
+
+Começa por [COMECA_AQUI.md](COMECA_AQUI.md), uma explicação em linguagem simples do objetivo, dos algoritmos, dos resultados e das extensões. Depois usa este README para executar o código.
+
 ## Estratégias
 
 - **BFS**: explora por camadas. Encontra caminhos com menor número de ações quando todos os passos têm o mesmo custo.
