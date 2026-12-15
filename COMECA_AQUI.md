@@ -24,7 +24,7 @@ No 4-em-linha e no xadrez, a comparação é diferente. Aí os bots usam **minim
 | 4-em-linha | Faz partidas entre bots com diferentes ordens de procura | Quem ganhou, quantas jogadas houve e até que profundidade o bot conseguiu analisar |
 | Xadrez | Faz torneios entre bots e guarda as partidas completas | Resultados, profundidade, esforço de procura e lances em formato PGN |
 
-As instâncias de labirinto, puzzle e rotas foram criadas pelo próprio programa. Assim, podemos repetir as mesmas experiências e comparar os métodos nas mesmas condições.
+Os labirintos e as rotas vêm do conjunto de dados fornecido na UC e incluem respostas ótimas para validação. O puzzle continua a usar instâncias criadas pelo grupo: o Excel recebido anuncia uma folha Puzzle8, mas essa folha está ausente. Em todos os conjuntos, BFS, DFS e A* recebem os mesmos casos.
 
 ## Como ler os resultados
 
@@ -54,21 +54,22 @@ Estas análises ajudam a explorar os resultados, mas não são necessárias para
 
 - `README.md`: comandos e instruções técnicas do projeto.
 - `metodologia.md`: descrição mais formal dos experimentos e das limitações.
-- `resultados/analise_preliminar.md`: resumo dos números e primeiras interpretações.
-- `resultados/procura.csv`: dados das instâncias de labirinto, puzzle e rotas.
+- `resultados/referencia_docente/README.md`: resumo dos resultados atuais e da validação ótima.
+- `resultados/referencia_docente/procura.csv`: resultados atuais nos 210 labirintos, 220 consultas de rotas e 200 puzzles.
+- `dados/instancias_tema4_docente.xlsx`: dataset sintético fornecido na UC, com referências ótimas para labirintos e rotas.
+- `resultados/referencia_docente/gifs/`: três animações de labirintos fornecidos pelo docente.
 - `resultados/4emlinha.csv` e `resultados/xadrez.csv`: uma linha por partida dos torneios principais.
 - `resultados/xadrez.pgn`: partidas de xadrez completas, que podem ser abertas num visualizador de xadrez.
 - `resultados/graficos/`: gráficos gerados a partir dos CSVs.
-- `resultados/graficos/labirinto_bfs_dfs_astar.gif`: animação dos três métodos a explorar o mesmo labirinto.
 - `resultados/apresentacao/`: partida humana contra A* e respetiva análise para a apresentação.
-- `documentacao/Relatorio_base_Tema4.docx`: rascunho do relatório com tabelas e gráficos incorporados.
+- `documentacao/Relatorio_Tema4_versao_revisada.docx`: versão atual do rascunho do relatório.
 - `documentacao/GUIA_WORKSPACE.md`: mapa detalhado das pastas e instruções de execução.
 
 ## Se só tens alguns minutos
 
-1. Lê o resumo de `resultados/analise_preliminar.md` para ver o que aconteceu.
+1. Lê o resumo de `resultados/referencia_docente/README.md` para ver o que aconteceu.
 2. Usa este ficheiro para perceber os termos básicos.
-3. Abre o relatório-base para ver como os resultados se ligam à metodologia.
+3. Abre o relatório revisto para ver como os resultados se ligam à metodologia.
 4. Se quiseres confirmar um número, abre o CSV correspondente ou o guia do workspace.
 
 Não precisas de compreender todos os detalhes internos do xadrez para explicar a comparação principal. O essencial é dizer qual era a pergunta, que métodos foram comparados, que medidas recolhemos e o que os resultados permitem concluir — incluindo as limitações.

@@ -15,12 +15,15 @@ tema4_procura/
 ├── analisar_xadrez_local.py              # análise de PGNs com Stockfish/WintrChess
 ├── jogar_xadrez.py                       # jogar no terminal contra um bot
 ├── metodologia.md                        # desenho experimental e limitações
+├── reference_data.py                      # lê instâncias oficiais de labirintos e rotas
+├── dados/
+│   └── instancias_tema4_docente.xlsx      # ficheiro fornecido na UC
 ├── documentacao/
-│   ├── Relatorio_base_Tema4.docx         # rascunho editável do relatório
+│   ├── Relatorio_Tema4_versao_revisada.docx # versão atual do rascunho
 │   ├── GUIA_WORKSPACE.md                 # este guia
 │   └── figuras/                          # PNGs dos cinco gráficos inseridos no relatório
 ├── resultados/
-│   ├── procura.csv                       # métricas das instâncias de procura
+│   ├── referencia_docente/               # métricas, gráficos e GIFs das instâncias atualizadas
 │   ├── graficos/labirinto_bfs_dfs_astar.gif # animação comparativa da instância 6
 │   ├── 4emlinha.csv                      # resultados jogo a jogo
 │   ├── xadrez.csv, xadrez.pgn            # torneio base de xadrez (0,1 s)
@@ -40,7 +43,11 @@ Os scripts de análise e jogos humanos também podem criar ficheiros dentro de `
 
 | Ficheiro ou pasta | Conteúdo | Uso recomendado |
 |---|---|---|
-| `resultados/procura.csv` | Uma linha por algoritmo, problema e instância: sucesso, tempo, nós, passos e custo | Comparar BFS, DFS e A* nos labirintos, puzzle e rotas |
+| `resultados/procura.csv` | CSV da primeira execução, com as instâncias sintéticas antigas | Histórico da experiência inicial; usar `referencia_docente/procura.csv` para o relatório atual |
+| `dados/instancias_tema4_docente.xlsx` | Dataset sintético da UC: 210 labirintos, 50 cidades, 119 estradas e 220 consultas de rotas | Fonte das instâncias oficiais e das referências ótimas |
+| `resultados/referencia_docente/procura.csv` | 1 890 procuras nos 210 labirintos, 200 puzzles do grupo e 220 consultas de rotas; regista origem e ótimos de referência | Resultados principais para as comparações do relatório |
+| `resultados/referencia_docente/graficos_horizontais/` | Gráficos atuais; a referência ótima aparece nos comprimentos de labirinto e no custo das rotas | Visualizar resultados e comparar com o ótimo |
+| `resultados/referencia_docente/gifs/` | GIFs dos labirintos oficiais L001, L105 e L210 | Mostrar a exploração de três instâncias com estruturas diferentes |
 | `resultados/4emlinha.csv` | Uma linha por partida, incluindo confronto, resultado e esforço de procura | Tabelas e gráficos do torneio de 4-em-linha |
 | `resultados/xadrez.csv` | Resultados e métricas por partida no torneio base | Análise de vitórias/empates/derrotas e profundidade |
 | `resultados/xadrez.pgn` | Lances completos do torneio base, com comentários de procura | Rever jogos ou analisar cada lance |
@@ -49,8 +56,8 @@ Os scripts de análise e jogos humanos também podem criar ficheiros dentro de `
 | `resultados/xadrez_analise_local.csv` | Avaliação/classificação dos lances dos 60 PGNs do torneio base | Análise de qualidade dos lances; profundidade 12, Stockfish 17 Lite |
 | `resultados/apresentacao/` | PGN e avaliação da partida humana contra A* | Exemplo para a apresentação oral; excluído das estatísticas comparativas |
 | `resultados/graficos/*.svg` | Gráficos fonte criados a partir dos dados tabulares | Versões vetoriais para navegador e regeneração |
-| `documentacao/figuras/*.png` | Cópias rasterizadas dos cinco gráficos fonte | Imagens incorporadas no DOCX para compatibilidade com Word |
-| `resultados/graficos/labirinto_bfs_dfs_astar.gif` | Animação dos três métodos no mesmo labirinto (instância 6) | Recurso visual para compreender a exploração; cada frame representa uma expansão por método |
+| `documentacao/figuras/relatorio_revisado/*.png` | Gráficos usados na versão atual do relatório | Imagens incorporadas no DOCX para compatibilidade com Word |
+| `resultados/referencia_docente/gifs/` | Animações dos labirintos L001, L105 e L210 do conjunto da UC | Recurso visual para compreender a exploração em instâncias diferentes |
 
 Os CSV são os dados tabulares para cálculos; PGN é o formato de partidas de xadrez; Markdown guarda interpretações; SVG guarda figuras vetoriais. As execuções com 0,1 s e 1 s são condições experimentais distintas: não juntar as suas partidas sem identificar a condição.
 
@@ -59,9 +66,9 @@ Os CSV são os dados tabulares para cálculos; PGN é o formato de partidas de x
 1. Abrir PowerShell ou Terminal na pasta `tema4_procura/`.
 2. Instalar as dependências Python: `python -m pip install -r requirements.txt`.
 3. Consultar opções: `python main.py --help`.
-4. Recriar as instâncias e torneios principais: `python main.py --problem all --instances 12 --games 10 --output resultados`.
-5. Recriar os gráficos: `python plots.py --input resultados --output resultados/graficos`.
-6. Criar/atualizar o GIF do labirinto: `python visualizar_labirinto.py --instance 6`.
+4. Recriar os resultados de procura: `python main.py --problem search --instances 200 --reference-data dados/instancias_tema4_docente.xlsx --output resultados/referencia_docente`.
+5. Recriar os gráficos de procura: `python gerar_graficos_proposta.py --input resultados/referencia_docente --output resultados/referencia_docente/graficos_horizontais`.
+6. Criar um GIF de um labirinto oficial: `python visualizar_labirinto.py --reference-data dados/instancias_tema4_docente.xlsx --instance 105 --output resultados/referencia_docente/gifs/L105.gif`.
 
 Para repetir só o torneio de xadrez a 1 s, usar `python main.py --problem chess --games 10 --chess-time-limit 1.0 --output resultados/xadrez_1s`. Esta execução demora bastante mais que a de 0,1 s. Uma nova execução nos mesmos caminhos substitui ficheiros de saída com o mesmo nome; guardar variantes numa pasta diferente se for necessário preservar os resultados atuais.
 
@@ -69,13 +76,13 @@ Para estimar Elo com os ficheiros existentes: `python ratings.py --input resulta
 
 ## Como se relacionam as partes
 
-`main.py` liga os modelos de problemas aos algoritmos e exporta CSV/PGN. `search.py` implementa BFS, DFS e A*. `problems.py` gera e representa labirintos, puzzle e mapas de rotas. `visualizar_labirinto.py` regista as posições expandidas e cria um GIF com os métodos lado a lado. `connect4.py` e `chess_game.py` contêm as regras, avaliação e agentes minimax com poda alfa-beta; nos jogos, os nomes BFS/DFS/A* identificam ordens de exploração diferentes sob o mesmo avaliador e limite de tempo, não versões clássicas desses algoritmos. `plots.py`, `ratings.py` e `comparar_tempos.py` processam os resultados existentes. `analisar_xadrez_local.py` lê PGNs e produz avaliações de lance; `jogar_xadrez.py` permite uma partida humana contra um bot.
+`main.py` liga os modelos de problemas aos algoritmos e exporta CSV/PGN. `search.py` implementa BFS, DFS e A*. `problems.py` define os problemas e geradores sintéticos; `reference_data.py` lê as instâncias do Excel fornecido na UC. `visualizar_labirinto.py` regista as posições expandidas e cria GIFs dos labirintos oficiais ou gerados. `connect4.py` e `chess_game.py` contêm as regras, avaliação e agentes minimax com poda alfa-beta; nos jogos, os nomes BFS/DFS/A* identificam ordens de exploração diferentes sob o mesmo avaliador e limite de tempo, não versões clássicas desses algoritmos. `plots.py`, `ratings.py` e `comparar_tempos.py` processam os resultados existentes. `analisar_xadrez_local.py` lê PGNs e produz avaliações de lance; `jogar_xadrez.py` permite uma partida humana contra um bot.
 
 ## Dependências locais e Git
 
 `.deps/` contém uma cópia local de dependências Python; `wintrchess-local/` contém o projeto WintrChess usado para análise local. Ambos são excluídos do Git por `.gitignore`, assim como caches Python. O README descreve como obter e preparar WintrChess. Não é necessário enviar binários/cache de dependências para o repositório, mas o README deve manter instruções suficientes para os recriar.
 
-O repositório Git atual é local. Para trabalho em grupo, o fluxo esperado é: criar um repositório privado ou público no GitHub/GitLab; adicionar o endereço remoto; fazer commits pequenos com mensagens claras; e enviar (`push`) o código, documentação e resultados necessários. Antes de publicar, confirmar que não se incluem ficheiros de terceiros desnecessários, caches, ambientes virtuais ou dados pessoais. O guia não publica nada automaticamente.
+O código e os dados publicados estão no repositório público `https://github.com/cbfsa3-iscte/tema4-procura`. O Excel das instâncias do Tema 4 também está dentro do repositório, para que o comando reproduza os mesmos casos. Dependências locais, como `.deps/` e `wintrchess-local/`, ficam excluídas do Git e são preparadas localmente segundo o README.
 
 ## Distinguir resultados académicos dos extras
 

@@ -6,6 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from problems import make_maze
+from reference_data import load_reference_mazes
 from search import astar, bfs, dfs
 
 ROOT = Path(__file__).resolve().parent
@@ -87,18 +88,31 @@ def render_frame(maze, traces, results, step: int, cell: int, padding: int, head
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--instance", type=int, default=6,
-                        help="instância 1–12; a instância 6 corresponde ao seed 1005")
+                        help="índice da instância: 1–12 no gerador local ou 1–210 no Excel do docente")
+    parser.add_argument("--reference-data", type=Path,
+                        help="Excel do docente; permite animar os labirintos fornecidos")
     parser.add_argument("--output", type=Path,
                         default=ROOT / "resultados" / "graficos" / "labirinto_bfs_dfs_astar.gif")
     parser.add_argument("--fps", type=int, default=8, help="velocidade do GIF")
     args = parser.parse_args()
-    if not 1 <= args.instance <= 12:
-        parser.error("--instance tem de estar entre 1 e 12")
+    if args.instance < 1:
+        parser.error("--instance tem de ser pelo menos 1")
     if args.fps < 1:
         parser.error("--fps tem de ser pelo menos 1")
 
-    size = 7 + args.instance  # instância 1 = 8×8; instância 12 = 19×19
-    maze = make_maze(999 + args.instance, width=size, height=size)
+    if args.reference_data:
+        reference_mazes = load_reference_mazes(args.reference_data)
+        if args.instance > len(reference_mazes):
+            parser.error(f"--instance tem de estar entre 1 e {len(reference_mazes)}")
+        selected = reference_mazes[args.instance-1]
+        maze = selected["maze"]
+        instance_label = selected["id"]
+    else:
+        if args.instance > 12:
+            parser.error("sem --reference-data, --instance tem de estar entre 1 e 12")
+        size = 7 + args.instance
+        maze = make_maze(999 + args.instance, width=size, height=size)
+        instance_label = f"gerado {args.instance}"
     goal = lambda state: state == maze.goal
     traces: dict[str, list[tuple[int, int]]] = {name: [] for name in ("BFS", "DFS", "A*")}
     results = {
@@ -108,6 +122,7 @@ def main() -> None:
                     on_expand=traces["A*"].append),
     }
     frame_count = max(len(trace) for trace in traces.values())
+    size = max(maze.height, maze.width)
     cell = max(17, min(34, 400 // size))
     frames = [render_frame(maze, traces, results, step, cell, 22, 42, 18, 54)
               for step in range(1, frame_count + 1)]
@@ -117,7 +132,7 @@ def main() -> None:
     frames[0].save(args.output, save_all=True, append_images=frames[1:],
                    duration=1000 // args.fps, loop=0, optimize=True)
     print(f"GIF: {args.output}")
-    print(f"Instancia {args.instance}: {size}x{size}; " + "; ".join(
+    print(f"Instancia {instance_label}: {maze.height}x{maze.width}; " + "; ".join(
         f"{name}: {results[name].expanded} nós, {len(results[name].path)-1} passos"
         for name in traces))
 

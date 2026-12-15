@@ -78,6 +78,7 @@ class RouteMap:
     edges: dict[str, list[tuple[str, float]]]
     start: str
     goal: str
+    geographic: bool = False
 
     def successors(self, city: str):
         yield from sorted(self.edges[city])
@@ -85,6 +86,12 @@ class RouteMap:
     def heuristic(self, city: str) -> float:
         x, y = self.coordinates[city]
         gx, gy = self.coordinates[self.goal]
+        if self.geographic:
+            from math import asin, cos, radians, sin, sqrt
+            lat1, lat2 = radians(x), radians(gx)
+            dlat, dlon = lat2-lat1, radians(gy-y)
+            hav = sin(dlat/2)**2 + cos(lat1)*cos(lat2)*sin(dlon/2)**2
+            return 6371.0 * 2 * asin(sqrt(hav))
         return ((x - gx) ** 2 + (y - gy) ** 2) ** .5
 
 

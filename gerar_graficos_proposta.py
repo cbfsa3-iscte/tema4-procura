@@ -60,7 +60,8 @@ def draw_axis(draw, left, right, y_top, y_bottom, maximum, unit, tick_count=5):
 
 
 def make_mean_range_chart(title: str, stats: dict[str, tuple[float,float,float]],
-                          unit: str, note: str, path: Path) -> None:
+                          unit: str, note: str, path: Path,
+                          reference_value: float | None = None) -> None:
     width, height = 1450, 760
     image = Image.new("RGB", (width, height), BG)
     d = ImageDraw.Draw(image)
@@ -75,8 +76,14 @@ def make_mean_range_chart(title: str, stats: dict[str, tuple[float,float,float]]
     max_value = max(values, default=1)
     # 12 instances increase in difficulty, so each thin whisker is the observed range.
     max_range = max((high for _, _, high in stats.values()), default=max_value)
-    axis_max = max_range * 1.12 if max_range else 1
+    axis_max = max(max_range, reference_value or 0) * 1.12 if max_range else 1
     draw_axis(d, left, right, y_top-8, y_bottom, axis_max, unit)
+    if reference_value is not None:
+        x_ref = left + (right-left)*reference_value/axis_max
+        for y in range(y_top-8, y_bottom, 15):
+            d.line((x_ref, y, x_ref, min(y+8, y_bottom)), fill=(95, 101, 109), width=3)
+        d.text((x_ref, y_top-27), "ótimo médio", fill=(75, 80, 87),
+               font=font(15, True), anchor="ms")
     label_font, value_font = font(20), font(17, True)
     for a_idx, algorithm in enumerate(("BFS", "DFS", "A*")):
         y = y_top + row_gap*(a_idx+0.5)
@@ -107,9 +114,16 @@ def make_single_search_chart(rows, problem, metric, title, unit, filename):
         vals=[float(r[metric]) for r in rows if r['problem']==problem and r['algorithm']==alg and r[metric]]
         stats[(problem,alg)]=(mean(vals), min(vals), max(vals))
     stats_by_algorithm={a:stats[(problem,a)] for a in algs}
-    make_mean_range_chart(title,stats_by_algorithm,unit,
-        f"N={n_instances} instâncias de dificuldade crescente; whiskers = amplitude observada (mín.–máx.).",
-        OUT/filename)
+    reference_col = ("reference_cost" if problem == "rotas" and metric == "path_cost" else
+                     "reference_steps" if problem == "labirinto" and metric == "path_steps" else None)
+    refs = [float(r[reference_col]) for r in rows
+            if reference_col and r["problem"] == problem and r.get(reference_col)]
+    reference_value = mean(refs) if refs else None
+    note = f"N={n_instances} instâncias; linha fina = amplitude observada (mín.–máx.)."
+    if reference_value is not None:
+        note += " Linha tracejada = média ótima de referência."
+    make_mean_range_chart(title,stats_by_algorithm,unit,note,OUT/filename,
+                          reference_value=reference_value)
 
 
 def make_stacked_wdl(rows, title, filename):

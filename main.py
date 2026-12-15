@@ -47,6 +47,52 @@ def run_path_problems(instances: int, output: Path,
     return rows
 
 
+def run_reference_path_problems(puzzle_instances: int, workbook_path: Path) -> list[dict]:
+    """Use todas as instâncias oficiais disponíveis e manter o puzzle gerado do projeto."""
+    from reference_data import load_reference_mazes, load_reference_routes
+
+    rows = []
+
+    def run_case(problem, instance_id, difficulty, start, goal, successors, heuristic,
+                 source, ref_steps=None, ref_cost=None, ref_path=None):
+        searches = (("BFS", lambda: bfs(start, goal, successors)),
+                    ("DFS", lambda: dfs(start, goal, successors)),
+                    ("A*", lambda: astar(start, goal, successors, heuristic)))
+        for _, execute in searches:
+            result = execute()
+            rows.append({
+                "problem": problem, "instance": instance_id, "difficulty": difficulty,
+                "algorithm": result.algorithm, "found": result.found,
+                "expanded": result.expanded, "generated": result.generated,
+                "path_steps": max(0, len(result.path)-1) if result.found else "",
+                "path_cost": result.cost if result.found else "",
+                "elapsed_seconds": f"{result.elapsed_seconds:.8f}",
+                "source": source,
+                "reference_steps": "" if ref_steps is None else ref_steps,
+                "reference_cost": "" if ref_cost is None else ref_cost,
+                "reference_path": "" if ref_path is None else ref_path,
+            })
+
+    for item in load_reference_mazes(workbook_path):
+        maze = item["maze"]
+        run_case("labirinto", item["id"], item["difficulty"], maze.start,
+                 lambda state, m=maze: state == m.goal, maze.successors, maze.heuristic,
+                 "docente", item["reference_steps"], item["reference_cost"])
+
+    for i in range(puzzle_instances):
+        puzzle = make_puzzle(3000+i, scramble_moves=8+2*i)
+        run_case("puzzle8", i+1, 8+2*i, puzzle, lambda state: state == GOAL,
+                 puzzle_successors, puzzle_heuristic, "gerado_pelo_grupo")
+
+    for item in load_reference_routes(workbook_path):
+        route = item["route"]
+        run_case("rotas", item["id"], item["difficulty"], route.start,
+                 lambda state, r=route: state == r.goal, route.successors, route.heuristic,
+                 "docente", item["reference_steps"], item["reference_cost"],
+                 item["reference_path"])
+    return rows
+
+
 def run_tournaments(games_per_pair: int, depth: int, time_limit: float) -> list[dict]:
     rows = []
     for a, b in PAIRS:
@@ -112,6 +158,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Comparação de estratégias para o Tema 4")
     parser.add_argument("--problem", choices=("all", "search", "maze", "puzzle", "routes", "connect4", "chess"), default="all")
     parser.add_argument("--instances", type=int, default=12, help="instâncias por problema de caminho")
+    parser.add_argument("--reference-data", type=Path,
+                        help="Excel do docente: usa os labirintos e consultas de rotas fornecidos")
     parser.add_argument("--games", type=int, default=10, help="jogos por par do torneio")
     parser.add_argument("--depth", type=int, default=8, help="profundidade máxima minimax no 4-em-linha")
     parser.add_argument("--chess-depth", type=int, default=8, help="profundidade máxima minimax no xadrez")
@@ -126,7 +174,8 @@ def main() -> None:
         wanted = {"maze": "labirinto", "puzzle": "puzzle8", "routes": "rotas"}
         selected = ({wanted[args.problem]} if args.problem in wanted else
                     {"labirinto", "puzzle8", "rotas"})
-        rows = run_path_problems(args.instances, args.output, selected)
+        rows = (run_reference_path_problems(args.instances, args.reference_data)
+                if args.reference_data else run_path_problems(args.instances, args.output, selected))
         save_csv(args.output / "procura.csv", rows)
         for problem in sorted({r["problem"] for r in rows}):
             for algorithm in ("BFS", "DFS", "A*"):

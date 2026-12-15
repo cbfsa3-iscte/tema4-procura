@@ -1,5 +1,7 @@
 # Expansão das experiências
 
+> **Arquivo da execução anterior.** Esta página resume a amostra que usava labirintos e rotas gerados pelo grupo. Os resultados principais foram substituídos pelas instâncias do ficheiro fornecido na UC. Consulta [os resultados atuais](referencia_docente/README.md) e o respetivo [CSV](referencia_docente/procura.csv). O puzzle gerado pelo grupo foi mantido, pois a folha Puzzle8 anunciada no Excel não veio incluída.
+
 Foram realizadas experiências adicionais sem alterar os ficheiros da experiência inicial nem o torneio principal de xadrez.
 
 ## Labirintos, puzzle e rotas
